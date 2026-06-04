@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Table, Tag, Button, Modal, Space, Typography, message, Input } from 'antd';
-import { mockAdminTeams } from '../mock/teams';
-import type { Team, TeamStatus } from '../types';
+import { mockAdminTeams } from '@blue/shared';
+import type { Team, TeamStatus } from '@blue/shared';
 
 const { Text } = Typography;
 const { TextArea } = Input;

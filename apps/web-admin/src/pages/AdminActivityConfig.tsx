@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { Form, Input, InputNumber, Button, Switch, Card, DatePicker, message } from 'antd';
 import dayjs from 'dayjs';
-import { mockActivityConfig } from '../mock/activity';
-import type { ActivityConfig } from '../types';
+import { mockActivityConfig } from '@blue/shared';
+import type { ActivityConfig } from '@blue/shared';
 
 export default function AdminActivityConfig() {
   const [form] = Form.useForm();

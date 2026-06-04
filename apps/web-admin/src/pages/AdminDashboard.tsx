@@ -1,5 +1,5 @@
 import { Card, Col, Row, Statistic } from 'antd';
-import { mockDashboardData } from '../mock/dashboard';
+import { mockDashboardData } from '@blue/shared';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 export default function AdminDashboard() {

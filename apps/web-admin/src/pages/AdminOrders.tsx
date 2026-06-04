@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Table, Tag, Input, Select, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { mockOrders } from '../mock/orders';
-import type { Order } from '../types';
+import { mockOrders } from '@blue/shared';
+import type { Order } from '@blue/shared';
 
 const { Search } = Input;
 
