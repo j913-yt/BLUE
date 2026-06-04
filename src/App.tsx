@@ -11,6 +11,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import AdminCustomers from './pages/AdminCustomers';
 import AdminOrders from './pages/AdminOrders';
 import AdminActivityConfig from './pages/AdminActivityConfig';
+import AdminReviews from './pages/AdminReviews';
 
 import { AuthProvider } from './context/AuthContext';
 import LoginModal from './components/LoginModal';
@@ -36,6 +37,7 @@ function App() {
               <Route path="customers" element={<AdminCustomers />} />
               <Route path="orders" element={<AdminOrders />} />
               <Route path="activity" element={<AdminActivityConfig />} />
+              <Route path="reviews" element={<AdminReviews />} />
             </Route>
           </Routes>
           <LoginModal />

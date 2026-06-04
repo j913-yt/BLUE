@@ -46,20 +46,26 @@ export interface Order {
   createdAt: string;
 }
 
+export type TeamStatus = 'forming' | 'pending_payment' | 'pending_review' | 'approved' | 'rejected';
+
 export interface TeamMember {
   id: string;
   name: string;
   avatar: string;
   isLeader: boolean;
-  status: '已报名' | '待加入';
+  status: 'joined' | 'pending';
+  hasPaid: boolean;
 }
 
 export interface Team {
   id: string;
-  status: '待成团' | '已成团';
+  status: TeamStatus;
   target: number;
   current: number;
   members: TeamMember[];
+  reviewer?: string;
+  reviewTime?: string;
+  rejectReason?: string;
 }
 
 export interface DashboardData {

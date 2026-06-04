@@ -5,6 +5,7 @@ import {
   UserOutlined,
   ShoppingCartOutlined,
   SettingOutlined,
+  CheckSquareOutlined,
 } from '@ant-design/icons';
 
 const { Header, Content, Footer, Sider } = Layout;
@@ -36,6 +37,11 @@ export function AdminLayout() {
       key: '/admin/activity',
       icon: <SettingOutlined />,
       label: '活动配置',
+    },
+    {
+      key: '/admin/reviews',
+      icon: <CheckSquareOutlined />,
+      label: '审核管理',
     },
   ];
 
