@@ -2,11 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 
-import { MobileLayout } from './components/MobileLayout';
 import { AdminLayout } from './components/AdminLayout';
-
-import ActivityPage from './pages/ActivityPage';
-import TeamPage from './pages/TeamPage';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminCustomers from './pages/AdminCustomers';
 import AdminOrders from './pages/AdminOrders';
@@ -22,14 +18,8 @@ function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            {/* Default redirect to activity */}
-            <Route path="/" element={<Navigate to="/activity" replace />} />
-            
-            {/* Mobile Marketing Routes */}
-            <Route element={<MobileLayout />}>
-              <Route path="/activity" element={<ActivityPage />} />
-              <Route path="/team" element={<TeamPage />} />
-            </Route>
+            {/* Default redirect to admin */}
+            <Route path="/" element={<Navigate to="/admin" replace />} />
 
             {/* Admin Routes */}
             <Route path="/admin" element={<AdminLayout />}>

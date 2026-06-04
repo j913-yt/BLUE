@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { MockUser } from '../types';
+import type { MockUser } from '@blue/shared';
 
 export type AuthAction =
   | { action: 'login'; phone: string; password: string }
