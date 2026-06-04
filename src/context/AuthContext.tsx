@@ -1,9 +1,14 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { MockUser } from '../types';
 
+export type AuthAction =
+  | { action: 'login'; phone: string; password: string }
+  | { action: 'register'; phone: string; code: string; name: string; gender: '男' | '女'; password: string }
+  | { action: 'reset'; phone: string; code: string; password: string };
+
 interface AuthContextType {
   user: MockUser | null;
-  login: (phone: string, code: string) => Promise<boolean>;
+  login: (payload: AuthAction) => Promise<boolean>;
   logout: () => void;
   isLoginModalOpen: boolean;
   setLoginModalOpen: (isOpen: boolean) => void;
@@ -27,23 +32,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const login = async (phone: string, code: string) => {
+  const login = async (payload: AuthAction) => {
     return new Promise<boolean>((resolve, reject) => {
       // 模拟网络请求延迟
       setTimeout(() => {
-        if (!/^1\d{10}$/.test(phone)) {
+        if (!/^1\d{10}$/.test(payload.phone)) {
           reject(new Error('手机号格式不正确'));
           return;
         }
-        if (code !== '123456') {
-          reject(new Error('验证码错误，请输入演示验证码 123456'));
-          return;
+
+        if (payload.action === 'login') {
+          if (payload.password !== '123456') {
+            reject(new Error('密码错误，演示密码为 123456'));
+            return;
+          }
+        } else {
+          // register 或 reset 模式下需要校验验证码
+          if (payload.code !== '123456') {
+            reject(new Error('验证码错误，请输入演示验证码 123456'));
+            return;
+          }
         }
 
         const mockUser: MockUser = {
           id: `U${Date.now()}`,
-          phone,
-          nickname: `用户${phone.slice(-4)}`,
+          phone: payload.phone,
+          nickname: payload.action === 'register' ? payload.name : `用户${payload.phone.slice(-4)}`,
+          gender: payload.action === 'register' ? payload.gender : undefined,
           role: 'customer',
           createdAt: new Date().toISOString(),
         };

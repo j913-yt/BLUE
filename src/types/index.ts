@@ -79,6 +79,7 @@ export interface MockUser {
   id: string;
   phone: string;
   nickname: string;
+  gender?: '男' | '女';
   role: 'customer' | 'admin';
   createdAt: string;
 }

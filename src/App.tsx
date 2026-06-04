@@ -7,6 +7,7 @@ import { AdminLayout } from './components/AdminLayout';
 
 import ActivityPage from './pages/ActivityPage';
 import TeamPage from './pages/TeamPage';
+import AdminDashboard from './pages/AdminDashboard';
 import AdminCustomers from './pages/AdminCustomers';
 import AdminOrders from './pages/AdminOrders';
 import AdminActivityConfig from './pages/AdminActivityConfig';
