@@ -1,126 +1,151 @@
-import { useState } from 'react';
-import { X } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { AlertCircle, X } from 'lucide-react';
+import { useAppServices } from '../context/AppServicesContext';
+import { useCountdown } from '../hooks/useCountdown';
+import { getErrorMessage } from '../utils/error';
+import { isMainlandMobilePhone } from '../utils/phone';
+import { VerificationCodeInput } from './VerificationCodeInput';
+import { PaymentChannelSelector } from './registration/PaymentChannelSelector';
+import { RegistrationFields } from './registration/RegistrationFields';
+import {
+  CODE_RESEND_SECONDS,
+  INITIAL_REGISTRATION_FORM,
+  createRegistrationOrderId,
+  validateRegistrationForm,
+} from './registration/form';
+import { saveMockRegistration } from './registration/storage';
+import type { RegistrationFormData, RegistrationSuccessPayload } from './registration/types';
 
-interface Props {
-  isOpen: boolean;
-  onClose: () => void;
-  onSuccess: () => void;
+interface RegistrationModalProps {
+  readonly isOpen: boolean;
+  readonly price: number;
+  readonly onClose: () => void;
+  readonly onSuccess: (payload: RegistrationSuccessPayload) => void;
 }
 
-export default function RegistrationModal({ isOpen, onClose, onSuccess }: Props) {
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    age: '',
-    course: '',
-    campus: '',
-    isOldStudent: 'false',
-  });
+function Notice(props: {
+  readonly verificationNotice: string;
+  readonly paymentNotice: string;
+}) {
+  return (
+    <div className="flex items-start gap-2 rounded-lg bg-blue-50 p-3 text-xs text-blue-600">
+      <AlertCircle size={14} className="mt-0.5 shrink-0" />
+      <div className="space-y-1">
+        <p><strong>Demo 模式：</strong></p>
+        <p>{props.verificationNotice}</p>
+        <p>{props.paymentNotice}</p>
+      </div>
+    </div>
+  );
+}
 
-  if (!isOpen) return null;
+function SubmitButton(props: {
+  readonly isLoading: boolean;
+  readonly price: number;
+}) {
+  return (
+    <button type="submit" disabled={props.isLoading} className="mt-4 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 py-3 font-bold text-white shadow-md disabled:opacity-50">
+      {props.isLoading ? '处理中...' : `确认报名并支付 ¥${props.price}`}
+    </button>
+  );
+}
 
-  const handleSubmit = (e: any) => {
-    e.preventDefault();
-    if (!formData.name || !formData.phone || !formData.course) {
-      alert('请填写必要信息');
-      return;
+export default function RegistrationModal(props: RegistrationModalProps) {
+  const { payment, runtime, verificationCode } = useAppServices();
+  const { countdown, startCountdown } = useCountdown();
+  const [form, setForm] = useState<RegistrationFormData>(INITIAL_REGISTRATION_FORM);
+  const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSendingCode, setIsSendingCode] = useState(false);
+
+  if (!props.isOpen) return null;
+
+  const updateForm = (patch: Partial<RegistrationFormData>) => {
+    setForm(current => ({ ...current, ...patch }));
+  };
+
+  const resetState = () => {
+    setForm(INITIAL_REGISTRATION_FORM);
+    setError('');
+    setFeedback('');
+  };
+
+  const closeModal = () => {
+    resetState();
+    props.onClose();
+  };
+
+  const sendCode = async () => {
+    setError('');
+    if (!isMainlandMobilePhone(form.phone)) return setError('请输入正确的 11 位手机号码');
+
+    setIsSendingCode(true);
+    try {
+      await verificationCode.sendCode({ phone: form.phone, purpose: 'activity_registration' });
+      startCountdown(CODE_RESEND_SECONDS);
+      setFeedback(runtime.verificationCodeNotice);
+    } catch (error) {
+      setError(getErrorMessage(error, '验证码发送失败'));
+    } finally {
+      setIsSendingCode(false);
     }
-    // 模拟保存数据到 localStorage
-    localStorage.setItem('demo_registration_status', 'registered');
-    onSuccess();
+  };
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    setError('');
+    const validationError = validateRegistrationForm(form);
+    if (validationError !== null) return setError(validationError);
+
+    setIsLoading(true);
+    try {
+      const orderId = createRegistrationOrderId();
+      await verificationCode.verifyCode({ phone: form.phone, code: form.code, purpose: 'activity_registration' });
+      const transaction = await payment.createPayment(buildPaymentRequest({ form, orderId, price: props.price }));
+      const receipt = await payment.confirmPayment({ transactionId: transaction.id });
+      saveMockRegistration({ form, orderId, transaction, receipt });
+      resetState();
+      props.onSuccess({ orderId, receipt });
+    } catch (error) {
+      setError(getErrorMessage(error, '报名支付失败'));
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50">
-      <div className="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-6 relative animate-in slide-in-from-bottom-full sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200">
-        <button 
-          onClick={onClose}
-          className="absolute right-4 top-4 text-gray-400 hover:text-gray-600"
-        >
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center">
+      <div className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-6 duration-200 animate-in slide-in-from-bottom-full sm:rounded-2xl sm:slide-in-from-bottom-0 sm:zoom-in-95">
+        <button onClick={closeModal} className="absolute right-4 top-4 text-gray-400 hover:text-gray-600">
           <X size={24} />
         </button>
-        
-        <h2 className="text-xl font-bold mb-6 text-center">完善报名信息</h2>
-        
+        <h2 className="mb-6 text-center text-xl font-bold">完善报名信息</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">家长姓名 *</label>
-            <input 
-              type="text" 
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
-              placeholder="请输入姓名"
-              value={formData.name}
-              onChange={e => setFormData({...formData, name: e.target.value})}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">手机号 *</label>
-            <input 
-              type="tel" 
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
-              placeholder="请输入手机号"
-              value={formData.phone}
-              onChange={e => setFormData({...formData, phone: e.target.value})}
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">孩子年龄</label>
-              <input 
-                type="text" 
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
-                placeholder="例如: 5岁"
-                value={formData.age}
-                onChange={e => setFormData({...formData, age: e.target.value})}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">是否老学员</label>
-              <select 
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
-                value={formData.isOldStudent}
-                onChange={e => setFormData({...formData, isOldStudent: e.target.value})}
-              >
-                <option value="false">否，新生</option>
-                <option value="true">是，老生</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">意向课程 *</label>
-            <select 
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
-              value={formData.course}
-              onChange={e => setFormData({...formData, course: e.target.value})}
-            >
-              <option value="">请选择课程</option>
-              <option value="钢琴/古筝 1对1">钢琴/古筝 1对1</option>
-              <option value="少儿音乐启蒙">少儿音乐启蒙</option>
-              <option value="儿童音乐剧">儿童音乐剧</option>
-              <option value="儿童合唱">儿童合唱</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">所在校区</label>
-            <select 
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
-              value={formData.campus}
-              onChange={e => setFormData({...formData, campus: e.target.value})}
-            >
-              <option value="南山店">南山店</option>
-              <option value="福田店">福田店</option>
-              <option value="宝安店">宝安店</option>
-            </select>
-          </div>
-          
-          <button 
-            type="submit"
-            className="w-full py-3 mt-4 rounded-xl font-bold text-white bg-gradient-to-r from-orange-500 to-red-500 shadow-md"
-          >
-            确认报名
-          </button>
+          <RegistrationFields form={form} onChange={updateForm} />
+          <VerificationCodeInput code={form.code} countdown={countdown} isBusy={isSendingCode} onChange={code => updateForm({ code })} onSend={sendCode} />
+          <PaymentChannelSelector channel={form.paymentChannel} onChange={paymentChannel => updateForm({ paymentChannel })} />
+          <Notice verificationNotice={runtime.verificationCodeNotice} paymentNotice={runtime.paymentNotice} />
+          {feedback && <p className="text-sm text-emerald-600">{feedback}</p>}
+          {error && <p className="text-sm text-red-500">{error}</p>}
+          <SubmitButton isLoading={isLoading} price={props.price} />
         </form>
       </div>
     </div>
   );
+}
+
+function buildPaymentRequest(params: {
+  readonly form: RegistrationFormData;
+  readonly orderId: string;
+  readonly price: number;
+}) {
+  return {
+    orderId: params.orderId,
+    amount: params.price,
+    subject: params.form.course,
+    channel: params.form.paymentChannel,
+    customerName: params.form.name,
+    customerPhone: params.form.phone,
+  };
 }

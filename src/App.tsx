@@ -15,35 +15,39 @@ import AdminReviews from './pages/AdminReviews';
 import HomePage from './pages/HomePage';
 
 import { AuthProvider } from './context/AuthContext';
+import { AppServicesProvider } from './context/AppServicesContext';
 import LoginModal from './components/LoginModal';
+import { mockAppServices } from './services/mockAppServices';
 
 function App() {
   return (
     <ConfigProvider locale={zhCN}>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            {/* Official Homepage */}
-            <Route path="/" element={<HomePage />} />
-            
-            {/* Mobile Marketing Routes */}
-            <Route element={<MobileLayout />}>
-              <Route path="/activity" element={<ActivityPage />} />
-              <Route path="/team" element={<TeamPage />} />
-            </Route>
+      <AppServicesProvider services={mockAppServices}>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              {/* Official Homepage */}
+              <Route path="/" element={<HomePage />} />
 
-            {/* Admin Routes */}
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<AdminDashboard />} />
-              <Route path="customers" element={<AdminCustomers />} />
-              <Route path="orders" element={<AdminOrders />} />
-              <Route path="activity" element={<AdminActivityConfig />} />
-              <Route path="reviews" element={<AdminReviews />} />
-            </Route>
-          </Routes>
-          <LoginModal />
-        </BrowserRouter>
-      </AuthProvider>
+              {/* Mobile Marketing Routes */}
+              <Route element={<MobileLayout />}>
+                <Route path="/activity" element={<ActivityPage />} />
+                <Route path="/team" element={<TeamPage />} />
+              </Route>
+
+              {/* Admin Routes */}
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminDashboard />} />
+                <Route path="customers" element={<AdminCustomers />} />
+                <Route path="orders" element={<AdminOrders />} />
+                <Route path="activity" element={<AdminActivityConfig />} />
+                <Route path="reviews" element={<AdminReviews />} />
+              </Route>
+            </Routes>
+            <LoginModal />
+          </BrowserRouter>
+        </AuthProvider>
+      </AppServicesProvider>
     </ConfigProvider>
   );
 }

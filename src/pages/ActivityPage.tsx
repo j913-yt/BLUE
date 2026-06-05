@@ -4,6 +4,7 @@ import { Clock, Gift, Music2, Sparkles, Users } from 'lucide-react';
 import { mockActivityConfig, mockParticipantsCount } from '../mock/activity';
 import RegistrationModal from '../components/RegistrationModal';
 import type { ActivityConfig, Course } from '../types';
+import type { RegistrationSuccessPayload } from '../components/registration/types';
 
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
@@ -205,9 +206,9 @@ export default function ActivityPage() {
   const inviteFriend = () => navigate('/team');
   const closeModal = () => setIsModalOpen(false);
 
-  const handleRegisterSuccess = () => {
+  const handleRegisterSuccess = (payload: RegistrationSuccessPayload) => {
     closeModal();
-    alert('报名成功！');
+    alert(`报名支付成功！订单号：${payload.orderId}`);
     navigate('/team');
   };
 
@@ -226,7 +227,7 @@ export default function ActivityPage() {
       </div>
 
       <MobileActionBar price={config.price} onInvite={inviteFriend} onRegister={openRegister} />
-      <RegistrationModal isOpen={isModalOpen} onClose={closeModal} onSuccess={handleRegisterSuccess} />
+      <RegistrationModal isOpen={isModalOpen} price={config.price} onClose={closeModal} onSuccess={handleRegisterSuccess} />
     </div>
   );
 }
