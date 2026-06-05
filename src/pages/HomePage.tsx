@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LogOut, MapPin, Menu, Music, Phone, UserCircle, X } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import './HomePage.css';
 
 const NAV_ITEMS = [

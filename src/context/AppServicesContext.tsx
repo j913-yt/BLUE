@@ -1,7 +1,6 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { AppServicesContext } from './appServicesContextValue';
 import type { AppServices } from '../services/appServices';
-
-const AppServicesContext = createContext<AppServices | undefined>(undefined);
 
 export function AppServicesProvider(props: {
   readonly services: AppServices;
@@ -12,12 +11,4 @@ export function AppServicesProvider(props: {
       {props.children}
     </AppServicesContext.Provider>
   );
-}
-
-export function useAppServices(): AppServices {
-  const services = useContext(AppServicesContext);
-  if (services === undefined) {
-    throw new Error('useAppServices must be used within an AppServicesProvider');
-  }
-  return services;
 }

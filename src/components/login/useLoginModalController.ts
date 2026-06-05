@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { useAppServices } from '../../context/AppServicesContext';
-import { useAuth } from '../../context/AuthContext';
+import { useAppServices } from '../../context/useAppServices';
+import { useAuth } from '../../context/useAuth';
 import { useCountdown } from '../../hooks/useCountdown';
 import { getErrorMessage } from '../../utils/error';
 import { isMainlandMobilePhone } from '../../utils/phone';

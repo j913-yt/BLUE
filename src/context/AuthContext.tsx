@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useAppServices } from './AppServicesContext';
+import React, { useState } from 'react';
+import { AuthContext } from './authContextValue';
+import { useAppServices } from './useAppServices';
 import type { MockUser } from '../types';
 import { wait } from '../services/delay';
 import { isMainlandMobilePhone } from '../utils/phone';
@@ -9,15 +10,6 @@ export type AuthAction =
   | { action: 'register'; phone: string; code: string; name: string; gender: '男' | '女'; password: string }
   | { action: 'reset'; phone: string; code: string; password: string };
 
-interface AuthContextType {
-  user: MockUser | null;
-  login: (payload: AuthAction) => Promise<boolean>;
-  logout: () => void;
-  isLoginModalOpen: boolean;
-  setLoginModalOpen: (isOpen: boolean) => void;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const DEMO_LOGIN_PASSWORD = '123456';
 const MOCK_LOGIN_DELAY_MS = 800;
 
@@ -47,12 +39,8 @@ function createMockUser(payload: AuthAction): MockUser {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { verificationCode } = useAppServices();
-  const [user, setUser] = useState<MockUser | null>(null);
+  const [user, setUser] = useState<MockUser | null>(readSavedUser);
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
-
-  useEffect(() => {
-    setUser(readSavedUser());
-  }, []);
 
   const login = async (payload: AuthAction) => {
     if (!isMainlandMobilePhone(payload.phone)) throw new Error('手机号格式不正确');
@@ -83,12 +71,4 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
 }
