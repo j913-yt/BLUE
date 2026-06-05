@@ -1,35 +1,38 @@
 import { useEffect } from 'react';
 import { Form, Input, InputNumber, Button, Switch, Card, DatePicker, message } from 'antd';
-import dayjs from 'dayjs';
-import { mockActivityConfig } from '@blue/shared';
-import type { ActivityConfig } from '@blue/shared';
+import dayjs, { type Dayjs } from 'dayjs';
+import { mockActivityConfig } from '../mock/activity';
+import type { ActivityConfig } from '../types';
+
+interface ActivityFormValues {
+  readonly name: string;
+  readonly price: number;
+  readonly originalPrice: number;
+  readonly timeRange: readonly [Dayjs, Dayjs];
+  readonly isPublished: boolean;
+}
+
+function readActivityConfig(): ActivityConfig {
+  const savedConfig = localStorage.getItem('activity_config');
+  if (savedConfig === null) return mockActivityConfig;
+
+  return JSON.parse(savedConfig) as ActivityConfig;
+}
 
 export default function AdminActivityConfig() {
-  const [form] = Form.useForm();
+  const [form] = Form.useForm<ActivityFormValues>();
 
   useEffect(() => {
-    // 尝试从 localStorage 加载配置
-    const savedConfig = localStorage.getItem('activity_config');
-    let initialValues = mockActivityConfig as any;
-    
-    if (savedConfig) {
-      try {
-        initialValues = JSON.parse(savedConfig);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    // 处理时间格式为 dayjs 对象
+    const initialValues = readActivityConfig();
     form.setFieldsValue({
       ...initialValues,
       timeRange: [dayjs(initialValues.startTime), dayjs(initialValues.endTime)],
     });
   }, [form]);
 
-  const onFinish = (values: any) => {
+  const onFinish = (values: ActivityFormValues) => {
     const configToSave: ActivityConfig = {
-      ...mockActivityConfig, // 保留一些未配置的默认项如 courses
+      ...mockActivityConfig,
       name: values.name,
       price: values.price,
       originalPrice: values.originalPrice,
