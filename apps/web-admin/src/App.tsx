@@ -4,11 +4,9 @@ import zhCN from 'antd/locale/zh_CN';
 
 import { AdminLayout } from './components/AdminLayout';
 import { MobileLayout } from './components/MobileLayout';
-import AdminDashboard from './pages/AdminDashboard';
-import AdminCustomers from './pages/AdminCustomers';
-import AdminOrders from './pages/AdminOrders';
-import AdminActivityConfig from './pages/AdminActivityConfig';
-import AdminReviews from './pages/AdminReviews';
+
+import ActivityPage from './pages/ActivityPage';
+import TeamPage from './pages/TeamPage';
 import HomePage from './pages/HomePage';
 import ActivityPage from './pages/ActivityPage';
 import TeamPage from './pages/TeamPage';
@@ -17,6 +15,14 @@ import { AuthProvider } from './context/AuthContext';
 import { AppServicesProvider } from './context/AppServicesContext';
 import LoginModal from './components/LoginModal';
 import { mockAppServices } from './services/mockAppServices';
+
+// New Admin Architecture
+import { AdminLayout } from './admin/components/AdminLayout';
+import AdminDashboard from './admin/pages/Dashboard';
+import AdminContent from './admin/pages/ContentManagement';
+import AdminLeads from './admin/pages/LeadManagement';
+import AdminUsers from './admin/pages/UserManagement';
+import AdminSettings from './admin/pages/SystemSettings';
 
 function App() {
   return (
@@ -34,13 +40,13 @@ function App() {
                 <Route path="/team" element={<TeamPage />} />
               </Route>
 
-              {/* Admin Routes */}
+              {/* New Admin Routes */}
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
-                <Route path="customers" element={<AdminCustomers />} />
-                <Route path="orders" element={<AdminOrders />} />
-                <Route path="activity" element={<AdminActivityConfig />} />
-                <Route path="reviews" element={<AdminReviews />} />
+                <Route path="content" element={<AdminContent />} />
+                <Route path="leads" element={<AdminLeads />} />
+                <Route path="users" element={<AdminUsers />} />
+                <Route path="settings" element={<AdminSettings />} />
               </Route>
             </Routes>
             <LoginModal />
