@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 
@@ -12,6 +12,7 @@ import AdminCustomers from './pages/AdminCustomers';
 import AdminOrders from './pages/AdminOrders';
 import AdminActivityConfig from './pages/AdminActivityConfig';
 import AdminReviews from './pages/AdminReviews';
+import HomePage from './pages/HomePage';
 
 import { AuthProvider } from './context/AuthContext';
 import LoginModal from './components/LoginModal';
@@ -22,8 +23,8 @@ function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            {/* Default redirect to activity */}
-            <Route path="/" element={<Navigate to="/activity" replace />} />
+            {/* Official Homepage */}
+            <Route path="/" element={<HomePage />} />
             
             {/* Mobile Marketing Routes */}
             <Route element={<MobileLayout />}>
